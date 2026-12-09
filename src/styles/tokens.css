@@ -25,14 +25,18 @@
   --color-focus: rgb(249 124 61 / 0.9);
   --color-danger: #f26d6d;
 
-  /* Pad hues: equal OKLCH lightness (0.76) and chroma (0.11), hue varies.
+  /* Pad hues: equal OKLCH lightness (0.78) and chroma (0.12), hue varies.
      Stored as RGB triplets so canvas code can apply alpha. */
-  --pad-kick: 239 149 142;
-  --pad-snare: 218 167 93;
-  --pad-hat-closed: 161 189 110;
-  --pad-hat-open: 77 200 186;
-  --pad-tom: 129 180 246;
-  --pad-crash: 204 156 225;
+  --pad-kick: 251 152 144;
+  --pad-snare: 238 165 99;
+  --pad-hat-closed: 207 182 86;
+  --pad-hat-open: 161 198 112;
+  --pad-tom-hi: 98 208 164;
+  --pad-tom-mid: 59 205 220;
+  --pad-tom-floor: 113 191 255;
+  --pad-crash: 168 175 255;
+  --pad-ride: 207 161 241;
+  --pad-splash: 238 151 201;
 
   /* Spacing: 4px base */
   --space-1: 4px;

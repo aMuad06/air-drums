@@ -11,7 +11,7 @@ export interface OneEuroParams {
   dCutoff: number;
 }
 
-export const DEFAULT_FILTER: OneEuroParams = { minCutoff: 1.7, beta: 0.9, dCutoff: 1.0 };
+export const DEFAULT_FILTER: OneEuroParams = { minCutoff: 1.2, beta: 6, dCutoff: 1.0 };
 
 const alpha = (cutoff: number, dt: number) => {
   const tau = 1 / (2 * Math.PI * cutoff);
