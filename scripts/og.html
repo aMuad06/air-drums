@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  html,body{margin:0;width:1200px;height:630px;background:#0a0a0b;font-family:Inter,system-ui,sans-serif;color:#ededed;-webkit-font-smoothing:antialiased;overflow:hidden}
+  .glow{position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 30%, #1c1c1f 0%, #0a0a0b 70%)}
+  .title{position:absolute;left:0;right:0;top:150px;text-align:center}
+  h1{margin:0;font-size:88px;font-weight:600;letter-spacing:-0.035em}
+  p{margin:16px 0 0;font-size:28px;color:#8a8a8e}
+  .pads{position:absolute;left:72px;right:72px;bottom:72px;display:flex;gap:16px}
+  .pad{flex:1;height:150px;border-radius:20px;position:relative}
+  .pad span{position:absolute;left:16px;bottom:14px;font-size:18px;font-weight:500;color:rgba(237,237,237,.75)}
+</style></head><body>
+<div class="glow"></div>
+<div class="title"><h1>Air Drums</h1><p>A finger drum kit you play in the air with your webcam.</p></div>
+<div class="pads" id="pads"></div>
+<script>
+const pads=[['Kick','239,149,142',0],['Snare','218,167,93',1],['Closed hat','161,189,110',0],['Open hat','77,200,186',0],['Tom','129,180,246',0],['Crash','204,156,225',0]];
+for(const [n,c,hit] of pads){const d=document.createElement('div');d.className='pad';
+d.style.background=`rgba(${c},${hit?0.4:0.06})`;d.style.border=`1px solid rgba(${c},${hit?0.8:0.45})`;
+if(hit)d.style.boxShadow=`0 0 48px rgba(${c},0.45), 0 0 0 10px rgba(${c},0.12)`;
+d.innerHTML=`<span>${n}</span>`;document.getElementById('pads').append(d)}
+</script></body></html>

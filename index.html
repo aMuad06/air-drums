@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Air Drums</title>
+    <meta name="description" content="A finger drum kit you play in the air. Your webcam tracks your fingertips; strike down on a pad to play it." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Air Drums" />
+    <meta property="og:description" content="A finger drum kit you play in the air with your webcam. Video never leaves your device." />
+    <meta property="og:url" content="https://amuad06.github.io/air-drums/" />
+    <meta property="og:image" content="https://amuad06.github.io/air-drums/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Air Drums: six translucent drum pads over a dark webcam view." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Air Drums" />
+    <meta name="twitter:description" content="A finger drum kit you play in the air with your webcam." />
+    <meta name="twitter:image" content="https://amuad06.github.io/air-drums/og.png" />
+  </head>
+  <body>
+    <div class="app" id="app" data-screen="start">
+      <video class="video" id="video" playsinline muted aria-hidden="true"></video>
+      <canvas class="stage" id="stage" aria-hidden="true"></canvas>
+
+      <div class="progress" id="progress" role="progressbar" aria-label="Loading hand tracking" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div class="progress__bar" id="progress-bar"></div>
+      </div>
+
+      <!-- Floating control bar -->
+      <header class="bar glass" id="bar" aria-label="Controls" hidden>
+        <div class="bar__group bar__group--secondary">
+          <button class="btn btn--text" id="btn-kit" data-icon="drum" data-tip="Switch kit" data-kbd="K" aria-keyshortcuts="K">
+            <span id="kit-label">Acoustic</span>
+          </button>
+        </div>
+        <span class="bar__divider bar__group--secondary" aria-hidden="true"></span>
+
+        <div class="bar__group" role="group" aria-label="Loop recorder">
+          <button class="btn btn--icon btn--record" id="btn-record" data-icon="circle" data-tip="Record" data-kbd="R" aria-label="Record loop" aria-keyshortcuts="R" aria-pressed="false"></button>
+          <button class="btn btn--icon" id="btn-play" data-icon="play" data-tip="Play loop" data-kbd="Space" aria-label="Play loop" aria-keyshortcuts="Space"></button>
+          <button class="btn btn--icon" id="btn-clear" data-icon="trash" data-tip="Clear loop" aria-label="Clear loop"></button>
+          <div class="loop-status" id="loop-status" aria-live="polite">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="loop-status__text" id="loop-status-text">2 bars</span>
+          </div>
+          <div class="segmented bar__group--secondary" role="radiogroup" aria-label="Loop length" data-setting="bars">
+            <button role="radio" data-value="1" aria-checked="false" aria-label="1 bar">1</button>
+            <button role="radio" data-value="2" aria-checked="true" aria-label="2 bars">2</button>
+            <button role="radio" data-value="4" aria-checked="false" aria-label="4 bars">4</button>
+          </div>
+        </div>
+        <span class="bar__divider" aria-hidden="true"></span>
+
+        <div class="bar__group" role="group" aria-label="Tempo">
+          <button class="btn btn--icon" id="btn-metronome" data-icon="metronome" data-tip="Metronome" data-kbd="M" aria-label="Metronome" aria-keyshortcuts="M" aria-pressed="false"></button>
+          <div class="stepper bar__group--secondary" data-setting="bpm">
+            <button class="stepper__btn" data-step="-1" data-icon="minus" aria-label="Slower"></button>
+            <label class="stepper__value"><input type="text" inputmode="numeric" class="bpm-input" value="100" aria-label="Tempo in BPM" /><span class="stepper__unit" aria-hidden="true">BPM</span></label>
+            <button class="stepper__btn" data-step="1" data-icon="plus" aria-label="Faster"></button>
+          </div>
+        </div>
+        <span class="bar__divider" aria-hidden="true"></span>
+
+        <button class="btn btn--icon" id="btn-settings" data-icon="settings" data-tip="Settings" data-kbd="S" aria-label="Settings" aria-keyshortcuts="S" aria-expanded="false" aria-controls="settings"></button>
+      </header>
+
+      <div class="hint" id="hint" role="status" aria-live="polite" hidden>
+        <span id="hint-text"></span>
+        <button class="hint__action" id="hint-action" hidden></button>
+      </div>
+
+      <!-- Start screen -->
+      <main class="start" id="start">
+        <div class="start__inner">
+          <svg class="start__mark" width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="0.5" y="0.5" width="47" height="47" rx="12" fill="#141416" stroke="rgba(255,255,255,0.08)" />
+            <rect x="9" y="26" width="8" height="13" rx="3" fill="rgb(239 149 142)" />
+            <rect x="20" y="20" width="8" height="19" rx="3" fill="#f97c3d" />
+            <rect x="31" y="14" width="8" height="25" rx="3" fill="rgb(129 180 246)" />
+          </svg>
+          <h1 class="start__title">Air Drums</h1>
+          <p class="start__lede" id="start-lede">Play a drum kit in the air. Your webcam tracks your fingertips; strike down on a pad to play it.</p>
+          <div class="start__actions" id="start-actions">
+            <button class="btn btn--primary btn--lg" id="btn-start">Start</button>
+            <button class="btn btn--ghost" id="btn-keys">Play with keyboard</button>
+          </div>
+          <p class="start__note">Video is processed on your device and never leaves it.</p>
+        </div>
+      </main>
+
+      <!-- Error and notice card -->
+      <section class="notice" id="notice" role="alertdialog" aria-labelledby="notice-title" aria-describedby="notice-body" hidden>
+        <div class="notice__card glass">
+          <h2 class="notice__title" id="notice-title"></h2>
+          <p class="notice__body" id="notice-body"></p>
+          <div class="notice__actions">
+            <button class="btn btn--primary" id="notice-primary"></button>
+            <button class="btn btn--ghost" id="notice-secondary"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- One-time coach overlay -->
+      <div class="coach glass" id="coach" role="dialog" aria-labelledby="coach-title" hidden>
+        <p class="coach__title" id="coach-title">Raise your hands and tap down on a pad</p>
+        <p class="coach__body">Strike faster to play louder. Keys 1 to 6 work too.</p>
+        <button class="btn btn--secondary" id="coach-dismiss">Got it</button>
+      </div>
+
+      <!-- Settings panel -->
+      <aside class="panel glass" id="settings" role="dialog" aria-labelledby="settings-title" aria-hidden="true" inert>
+        <div class="panel__header">
+          <h2 class="panel__title" id="settings-title">Settings</h2>
+          <button class="btn btn--icon" id="btn-close-settings" data-icon="x" aria-label="Close settings" data-tip="Close" data-kbd="Esc"></button>
+        </div>
+
+        <div class="panel__body">
+          <section class="panel__section" aria-labelledby="sec-sound">
+            <h3 class="panel__heading" id="sec-sound">Sound</h3>
+            <div class="field">
+              <span class="field__label" id="lbl-kit">Kit</span>
+              <div class="segmented segmented--wide" role="radiogroup" aria-labelledby="lbl-kit" data-setting="kit">
+                <button role="radio" data-value="acoustic" aria-checked="true">Acoustic</button>
+                <button role="radio" data-value="electronic" aria-checked="false">Electronic</button>
+              </div>
+            </div>
+            <div class="field field--row">
+              <span class="field__label">Tempo</span>
+              <div class="stepper" data-setting="bpm">
+                <button class="stepper__btn" data-step="-1" data-icon="minus" aria-label="Slower"></button>
+                <label class="stepper__value"><input type="text" inputmode="numeric" class="bpm-input" value="100" aria-label="Tempo in BPM" /><span class="stepper__unit" aria-hidden="true">BPM</span></label>
+                <button class="stepper__btn" data-step="1" data-icon="plus" aria-label="Faster"></button>
+              </div>
+            </div>
+            <div class="field field--row">
+              <span class="field__label" id="lbl-bars">Loop length</span>
+              <div class="segmented" role="radiogroup" aria-labelledby="lbl-bars" data-setting="bars">
+                <button role="radio" data-value="1" aria-checked="false" aria-label="1 bar">1</button>
+                <button role="radio" data-value="2" aria-checked="true" aria-label="2 bars">2</button>
+                <button role="radio" data-value="4" aria-checked="false" aria-label="4 bars">4</button>
+              </div>
+            </div>
+            <p class="field__help" id="bars-help" hidden>Clear the loop to change its length.</p>
+          </section>
+
+          <section class="panel__section" aria-labelledby="sec-tracking">
+            <h3 class="panel__heading" id="sec-tracking">Tracking</h3>
+            <div class="field">
+              <div class="field__top">
+                <label class="field__label" for="sensitivity">Sensitivity</label>
+                <output class="field__value" id="sensitivity-value" for="sensitivity">6</output>
+              </div>
+              <input class="range" type="range" id="sensitivity" min="1" max="10" step="1" value="6" aria-describedby="sensitivity-help" />
+              <p class="field__help" id="sensitivity-help">Higher plays softer, slower strikes.</p>
+            </div>
+            <div class="field field--row">
+              <span class="field__label" id="lbl-video">Show video</span>
+              <button class="switch" role="switch" aria-checked="true" aria-labelledby="lbl-video" data-setting="showVideo"></button>
+            </div>
+            <div class="field field--row">
+              <span class="field__label" id="lbl-skeleton">Show hand skeleton</span>
+              <button class="switch" role="switch" aria-checked="false" aria-labelledby="lbl-skeleton" data-setting="showSkeleton"></button>
+            </div>
+            <div class="field field--row">
+              <span class="field__label" id="lbl-mirror">Mirror video</span>
+              <button class="switch" role="switch" aria-checked="true" aria-labelledby="lbl-mirror" data-setting="mirror"></button>
+            </div>
+          </section>
+
+          <section class="panel__section" aria-labelledby="sec-keys">
+            <h3 class="panel__heading" id="sec-keys">Keyboard shortcuts</h3>
+            <dl class="shortcuts">
+              <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Play pads</dd></div>
+              <div><dt><kbd>R</kbd></dt><dd>Record or overdub</dd></div>
+              <div><dt><kbd>Space</kbd></dt><dd>Play or stop loop</dd></div>
+              <div><dt><kbd>M</kbd></dt><dd>Metronome</dd></div>
+              <div><dt><kbd>K</kbd></dt><dd>Switch kit</dd></div>
+              <div><dt><kbd>S</kbd></dt><dd>Settings</dd></div>
+              <div><dt><kbd>D</kbd></dt><dd>Performance readout</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <p class="panel__footer">Video is processed on your device and never leaves it.</p>
+      </aside>
+
+      <div class="debug" id="debug" aria-hidden="true" hidden></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
