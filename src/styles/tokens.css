@@ -1,0 +1,87 @@
+/* Design tokens. Every value in app.css comes from here. */
+:root {
+  color-scheme: dark;
+
+  /* Neutrals */
+  --color-bg: #0a0a0b;
+  --color-surface-1: #141416;
+  --color-surface-2: #1c1c1f;
+  --color-surface-3: #26262a;
+  --color-glass: rgb(20 20 22 / 0.72);
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.14);
+  --color-hover: rgb(255 255 255 / 0.06);
+  --color-active: rgb(255 255 255 / 0.1);
+
+  /* Text */
+  --color-text: #ededed;
+  --color-text-muted: #8a8a8e;
+  --color-text-on-accent: #0a0a0b;
+
+  /* Brand accent: one warm tone for primary actions and recording. */
+  --color-accent: #f97c3d;
+  --color-accent-hover: #ff8d52;
+  --color-accent-soft: rgb(249 124 61 / 0.16);
+  --color-focus: rgb(249 124 61 / 0.9);
+  --color-danger: #f26d6d;
+
+  /* Pad hues: equal OKLCH lightness (0.76) and chroma (0.11), hue varies.
+     Stored as RGB triplets so canvas code can apply alpha. */
+  --pad-kick: 239 149 142;
+  --pad-snare: 218 167 93;
+  --pad-hat-closed: 161 189 110;
+  --pad-hat-open: 77 200 186;
+  --pad-tom: 129 180 246;
+  --pad-crash: 204 156 225;
+
+  /* Spacing: 4px base */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-pad: 20px;
+  --radius-full: 999px;
+
+  /* Type */
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 32px;
+  --text-2xl: 56px;
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Sizes */
+  --control-size: 40px;
+  --panel-width: 360px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+
+  /* Glass */
+  --blur-glass: 16px;
+
+  /* Layers */
+  --z-canvas: 1;
+  --z-hud: 10;
+  --z-bar: 20;
+  --z-panel: 30;
+  --z-overlay: 40;
+}
