@@ -69,6 +69,8 @@ kbd {
 .video {
   object-fit: cover;
   opacity: 0;
+  /* Dim the room so the kit reads like it is lit on stage. */
+  filter: brightness(0.62) saturate(0.7) contrast(1.05);
   transition: opacity var(--duration-slow) var(--ease-out);
 }
 
@@ -222,6 +224,23 @@ kbd {
 
 .btn[aria-pressed='true'] {
   background: var(--color-active);
+}
+
+/* Pocket toggle: icon lights up in the accent when on. */
+.btn--toggle svg {
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.btn--toggle[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+}
+
+.btn--toggle[aria-pressed='true'] svg {
+  color: var(--color-accent);
+}
+
+.btn--toggle[aria-pressed='false'] {
+  color: var(--color-text-muted);
 }
 
 /* Record: turns the accent color while recording. */
@@ -971,6 +990,24 @@ kbd {
 
   .loop-status {
     min-width: 0;
+    max-width: 96px;
+    padding: 0 var(--space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app:not([data-loop='recording']):not([data-loop='playing']) .loop-status,
+  .bar__divider {
+    display: none;
+  }
+
+  .btn--toggle {
+    width: var(--control-size);
+    padding: 0;
+  }
+
+  .btn--toggle span:not(.tip):not(.tip-label) {
+    display: none;
   }
 
   .debug {
@@ -988,4 +1025,8 @@ kbd {
   .start__lede {
     font-size: var(--text-sm);
   }
+}
+
+.field--row + .field__help {
+  margin: calc(var(--space-1) * -1) 0 var(--space-3);
 }

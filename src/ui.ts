@@ -8,6 +8,7 @@ import {
   Play,
   Plus,
   Settings2,
+  Sparkles,
   Square,
   Trash2,
   X,
@@ -23,6 +24,7 @@ const ICONS: Record<string, IconNode> = {
   metronome: Metronome,
   minus: Minus,
   play: Play,
+  pocket: Sparkles,
   plus: Plus,
   settings: Settings2,
   square: Square,
@@ -38,6 +40,7 @@ export interface UIHandlers {
   play(): void;
   clear(): void;
   metronome(): void;
+  pocket(): void;
   nextKit(): void;
   toggleDebug(): void;
   change(patch: Partial<Settings>): void;
@@ -84,6 +87,7 @@ export class UI {
   private btnClear = $<HTMLButtonElement>('btn-clear');
   private btnMetronome = $<HTMLButtonElement>('btn-metronome');
   private btnKit = $<HTMLButtonElement>('btn-kit');
+  private btnPocket = $<HTMLButtonElement>('btn-pocket');
   private loopText = $('loop-status-text');
   private hint = $('hint');
   private hintText = $('hint-text');
@@ -135,17 +139,20 @@ export class UI {
     this.btnClear.addEventListener('click', () => this.h.clear());
     this.btnMetronome.addEventListener('click', () => this.h.metronome());
     this.btnKit.addEventListener('click', () => this.h.nextKit());
+    this.btnPocket.addEventListener('click', () => this.h.pocket());
     this.btnSettings.addEventListener('click', () => this.toggleSettings());
     $('btn-close-settings').addEventListener('click', () => this.toggleSettings(false));
     $('coach-dismiss').addEventListener('click', () => this.hideCoach());
 
     // Segmented controls (kit, loop length) behave as radio groups.
     document.querySelectorAll<HTMLElement>('.segmented[data-setting]').forEach((group) => {
-      const key = group.dataset.setting as 'kit' | 'bars';
+      const key = group.dataset.setting as 'kit' | 'bars' | 'strike';
       const radios = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
       const pick = (btn: HTMLButtonElement) => {
         const v = btn.dataset.value!;
-        this.h.change(key === 'bars' ? { bars: Number(v) as 1 | 2 | 4 } : { kit: v as Settings['kit'] });
+        if (key === 'bars') this.h.change({ bars: Number(v) as 1 | 2 | 4 });
+        else if (key === 'kit') this.h.change({ kit: v as Settings['kit'] });
+        else this.h.change({ strike: v as Settings['strike'] });
       };
       radios.forEach((btn) => btn.addEventListener('click', () => pick(btn)));
       group.addEventListener('keydown', (e) => {
@@ -163,7 +170,7 @@ export class UI {
     // Switches
     document.querySelectorAll<HTMLButtonElement>('.switch[data-setting]').forEach((sw) => {
       sw.addEventListener('click', () => {
-        const key = sw.dataset.setting as 'showVideo' | 'showSkeleton' | 'mirror';
+        const key = sw.dataset.setting as 'showVideo' | 'showSkeleton' | 'mirror' | 'pocket';
         this.h.change({ [key]: sw.getAttribute('aria-checked') !== 'true' });
       });
     });
@@ -216,10 +223,11 @@ export class UI {
     }
     if (this.app.dataset.screen !== 'play' || !this.notice.hidden) return;
 
-    const digit = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
     if (digit) {
       e.preventDefault();
-      if (!e.repeat) this.h.pad(Number(digit[1]) - 1);
+      // 1..9 then 0, like the number row.
+      if (!e.repeat) this.h.pad((Number(digit[1]) + 9) % 10);
       return;
     }
     if (e.repeat) return;
@@ -236,6 +244,9 @@ export class UI {
         break;
       case 'KeyK':
         this.h.nextKit();
+        break;
+      case 'KeyP':
+        this.h.pocket();
         break;
       case 'KeyS':
         this.toggleSettings();
@@ -372,11 +383,11 @@ export class UI {
     this.app.dataset.mirror = s.mirror ? 'on' : 'off';
 
     document.querySelectorAll<HTMLButtonElement>('.switch[data-setting]').forEach((sw) => {
-      const key = sw.dataset.setting as 'showVideo' | 'showSkeleton' | 'mirror';
+      const key = sw.dataset.setting as 'showVideo' | 'showSkeleton' | 'mirror' | 'pocket';
       sw.setAttribute('aria-checked', String(s[key]));
     });
     document.querySelectorAll<HTMLElement>('.segmented[data-setting]').forEach((group) => {
-      const value = String(s[group.dataset.setting as 'kit' | 'bars']);
+      const value = String(s[group.dataset.setting as 'kit' | 'bars' | 'strike']);
       group.querySelectorAll<HTMLButtonElement>('[role="radio"]').forEach((r) => {
         const on = r.dataset.value === value;
         r.setAttribute('aria-checked', String(on));
@@ -395,6 +406,9 @@ export class UI {
     const kit = KITS.find((k) => k.id === s.kit)!;
     $('kit-label').textContent = kit.label;
     setLabel(this.btnKit, `Kit: ${kit.label}. Switch kit`, 'Switch kit');
+
+    this.btnPocket.setAttribute('aria-pressed', String(s.pocket));
+    setLabel(this.btnPocket, s.pocket ? 'Pocket on. Turn off' : 'Pocket off. Turn on', s.pocket ? 'Pocket is on: tighter timing, fuller hits' : 'Pocket is off: raw playing');
 
     this.btnMetronome.setAttribute('aria-pressed', String(s.metronome));
     setLabel(this.btnMetronome, s.metronome ? 'Turn metronome off' : 'Turn metronome on', 'Metronome');

@@ -48,6 +48,23 @@ export class Looper {
     return this.layers.length > 0;
   }
 
+  get isRunning() {
+    return this.running;
+  }
+
+  /**
+   * Pocket timing. When the transport runs, a hit just before a 16th note is
+   * delayed onto it (up to `maxAheadS`); a late hit plays now but is recorded on
+   * the grid. Returns when to play and when to record, in AudioContext time.
+   */
+  snap(t: number, maxAheadS = 0.055): { play: number; record: number } {
+    if (!this.running) return { play: t, record: t };
+    const step = this.spb / 4;
+    const grid = this.origin + Math.round((t - this.origin) / step) * step;
+    if (grid > t) return grid - t <= maxAheadS ? { play: grid, record: grid } : { play: t, record: t };
+    return t - grid <= step / 2 ? { play: t, record: grid } : { play: t, record: t };
+  }
+
   /** Current beat since origin, or null when the transport is idle. */
   currentBeat(): number | null {
     if (!this.running || !this.audio.ctx) return null;

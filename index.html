@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Air Drums</title>
-    <meta name="description" content="A finger drum kit you play in the air. Your webcam tracks your fingertips; strike down on a pad to play it." />
+    <meta name="description" content="A full drum kit you play in the air. Your webcam tracks your fingertips; strike down on a drum to play it." />
     <meta name="theme-color" content="#0a0a0b" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -49,21 +49,14 @@
             <span class="rec-dot" aria-hidden="true"></span>
             <span class="loop-status__text" id="loop-status-text">2 bars</span>
           </div>
-          <div class="segmented bar__group--secondary" role="radiogroup" aria-label="Loop length" data-setting="bars">
-            <button role="radio" data-value="1" aria-checked="false" aria-label="1 bar">1</button>
-            <button role="radio" data-value="2" aria-checked="true" aria-label="2 bars">2</button>
-            <button role="radio" data-value="4" aria-checked="false" aria-label="4 bars">4</button>
-          </div>
         </div>
         <span class="bar__divider" aria-hidden="true"></span>
 
-        <div class="bar__group" role="group" aria-label="Tempo">
+        <div class="bar__group">
+          <button class="btn btn--text btn--toggle" id="btn-pocket" data-icon="pocket" data-tip="Tighter timing and fuller hits" data-kbd="P" aria-keyshortcuts="P" aria-pressed="true">
+            <span>Pocket</span>
+          </button>
           <button class="btn btn--icon" id="btn-metronome" data-icon="metronome" data-tip="Metronome" data-kbd="M" aria-label="Metronome" aria-keyshortcuts="M" aria-pressed="false"></button>
-          <div class="stepper bar__group--secondary" data-setting="bpm">
-            <button class="stepper__btn" data-step="-1" data-icon="minus" aria-label="Slower"></button>
-            <label class="stepper__value"><input type="text" inputmode="numeric" class="bpm-input" value="100" aria-label="Tempo in BPM" /><span class="stepper__unit" aria-hidden="true">BPM</span></label>
-            <button class="stepper__btn" data-step="1" data-icon="plus" aria-label="Faster"></button>
-          </div>
         </div>
         <span class="bar__divider" aria-hidden="true"></span>
 
@@ -85,7 +78,7 @@
             <rect x="31" y="14" width="8" height="25" rx="3" fill="rgb(129 180 246)" />
           </svg>
           <h1 class="start__title">Air Drums</h1>
-          <p class="start__lede" id="start-lede">Play a drum kit in the air. Your webcam tracks your fingertips; strike down on a pad to play it.</p>
+          <p class="start__lede" id="start-lede">A full drum kit in the air around you. Your webcam tracks your fingertips; strike down on a drum to play it.</p>
           <div class="start__actions" id="start-actions">
             <button class="btn btn--primary btn--lg" id="btn-start">Start</button>
             <button class="btn btn--ghost" id="btn-keys">Play with keyboard</button>
@@ -109,7 +102,7 @@
       <!-- One-time coach overlay -->
       <div class="coach glass" id="coach" role="dialog" aria-labelledby="coach-title" hidden>
         <p class="coach__title" id="coach-title">Raise your hands and tap down on a pad</p>
-        <p class="coach__body">Strike faster to play louder. Keys 1 to 6 work too.</p>
+        <p class="coach__body">Point with your index fingers like drumsticks. Strike faster to play louder.</p>
         <button class="btn btn--secondary" id="coach-dismiss">Got it</button>
       </div>
 
@@ -123,6 +116,11 @@
         <div class="panel__body">
           <section class="panel__section" aria-labelledby="sec-sound">
             <h3 class="panel__heading" id="sec-sound">Sound</h3>
+            <div class="field field--row">
+              <span class="field__label" id="lbl-pocket">Pocket</span>
+              <button class="switch" role="switch" aria-checked="true" aria-labelledby="lbl-pocket" aria-describedby="pocket-help" data-setting="pocket"></button>
+            </div>
+            <p class="field__help" id="pocket-help">Locks your hits to the beat when the metronome or a loop is running, widens the aim, and evens out your dynamics.</p>
             <div class="field">
               <span class="field__label" id="lbl-kit">Kit</span>
               <div class="segmented segmented--wide" role="radiogroup" aria-labelledby="lbl-kit" data-setting="kit">
@@ -152,6 +150,13 @@
           <section class="panel__section" aria-labelledby="sec-tracking">
             <h3 class="panel__heading" id="sec-tracking">Tracking</h3>
             <div class="field">
+              <span class="field__label" id="lbl-strike">Play with</span>
+              <div class="segmented segmented--wide" role="radiogroup" aria-labelledby="lbl-strike" data-setting="strike">
+                <button role="radio" data-value="sticks" aria-checked="true">Index fingers</button>
+                <button role="radio" data-value="fingers" aria-checked="false">All fingers</button>
+              </div>
+            </div>
+            <div class="field">
               <div class="field__top">
                 <label class="field__label" for="sensitivity">Sensitivity</label>
                 <output class="field__value" id="sensitivity-value" for="sensitivity">6</output>
@@ -176,7 +181,8 @@
           <section class="panel__section" aria-labelledby="sec-keys">
             <h3 class="panel__heading" id="sec-keys">Keyboard shortcuts</h3>
             <dl class="shortcuts">
-              <div><dt><kbd>1</kbd>–<kbd>6</kbd></dt><dd>Play pads</dd></div>
+              <div><dt><kbd>1</kbd>–<kbd>9</kbd><kbd>0</kbd></dt><dd>Play the kit</dd></div>
+              <div><dt><kbd>P</kbd></dt><dd>Pocket</dd></div>
               <div><dt><kbd>R</kbd></dt><dd>Record or overdub</dd></div>
               <div><dt><kbd>Space</kbd></dt><dd>Play or stop loop</dd></div>
               <div><dt><kbd>M</kbd></dt><dd>Metronome</dd></div>

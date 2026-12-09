@@ -10,6 +10,10 @@ export interface Settings {
   bpm: number;
   bars: 1 | 2 | 4;
   metronome: boolean;
+  /** Assist: tighter timing, forgiving aim, even dynamics. */
+  pocket: boolean;
+  /** Which fingertips play: index fingers only, or all five. */
+  strike: 'sticks' | 'fingers';
 }
 
 const KEY = 'air-drums:settings';
@@ -24,6 +28,8 @@ export const DEFAULTS: Settings = {
   bpm: 100,
   bars: 2,
   metronome: false,
+  pocket: true,
+  strike: 'sticks',
 };
 
 export const BPM_MIN = 40;
@@ -56,6 +62,8 @@ export function loadSettings(): Settings {
     if (parsed.kit === 'acoustic' || parsed.kit === 'electronic') s.kit = parsed.kit;
     if (typeof parsed.bpm === 'number') s.bpm = clamp(Math.round(parsed.bpm), BPM_MIN, BPM_MAX);
     if (parsed.bars === 1 || parsed.bars === 2 || parsed.bars === 4) s.bars = parsed.bars;
+    if (typeof parsed.pocket === 'boolean') s.pocket = parsed.pocket;
+    if (parsed.strike === 'sticks' || parsed.strike === 'fingers') s.strike = parsed.strike;
     // The metronome always starts off; it is a momentary tool, not a preference.
   } catch {
     /* corrupt JSON: fall back to defaults */
