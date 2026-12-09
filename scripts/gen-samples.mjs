@@ -1,6 +1,7 @@
-// Synthesizes the drum samples in public/samples.
+// Synthesizes the electronic kit in public/samples/electronic.
 // Every sound is generated from oscillators, noise and simple filters, so the
 // samples are original and free to use (CC0). Run with `npm run samples`.
+// (The acoustic kit comes from real recordings: see build-acoustic.mjs.)
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,107 +94,81 @@ function wav(samples) {
   return Buffer.concat([h, data]);
 }
 
-const kits = {
-  acoustic: {
-    kick() {
-      const x = buf(0.6);
-      sweptSine(x, 160, 52, 0.03, 0.22, 1, 0.6);
-      const click = buf(0.6); addNoise(click, 0.004, 1); biquad(click, 'lp', 3500);
-      mixInto(x, click, 0.5);
-      return finish(x);
-    },
-    snare() {
-      const x = buf(0.45);
-      sweptSine(x, 260, 185, 0.02, 0.07, 0.55);
-      const n = buf(0.45); addNoise(n, 0.13, 1); biquad(n, 'hp', 1200); biquad(n, 'lp', 9000);
-      mixInto(x, n, 0.9);
-      return finish(x);
-    },
-    hatClosed() {
-      const x = buf(0.12);
-      const m = metal(x.length, 1.6); biquad(m, 'hp', 7000);
-      const n = buf(0.12); addNoise(n, 1, 1); biquad(n, 'hp', 8000);
-      mixInto(x, m, 0.8, 0.028); mixInto(x, n, 0.4, 0.022);
-      return finish(x, 0.75);
-    },
-    hatOpen() {
-      const x = buf(0.9);
-      const m = metal(x.length, 1.6); biquad(m, 'hp', 6500);
-      const n = buf(0.9); addNoise(n, 1, 1); biquad(n, 'hp', 7500);
-      mixInto(x, m, 0.8, 0.3); mixInto(x, n, 0.45, 0.24);
-      return finish(x, 0.72);
-    },
-    tom() {
-      const x = buf(0.7);
-      sweptSine(x, 210, 130, 0.08, 0.26, 1, 0.3);
-      const n = buf(0.7); addNoise(n, 0.03, 1); biquad(n, 'bp', 900, 1.2);
-      mixInto(x, n, 0.25);
-      return finish(x);
-    },
-    crash() {
-      const x = buf(2.6);
-      const m = metal(x.length, 2.1); biquad(m, 'hp', 4000);
-      const n = buf(2.6); addNoise(n, 1, 1); biquad(n, 'hp', 5000); biquad(n, 'lp', 14000);
-      mixInto(x, n, 0.9, 0.8); mixInto(x, m, 0.35, 0.55);
-      return finish(x, 0.7);
-    },
+// Electronic kit, in the spirit of classic analog drum machines.
+const kit = {
+  kick() {
+    const x = buf(0.9);
+    sweptSine(x, 190, 47, 0.028, 0.42, 1, 1.8);
+    const click = buf(0.9); addNoise(click, 0.0018, 1); biquad(click, 'hp', 1800);
+    mixInto(x, click, 0.35);
+    return finish(x);
   },
-  electronic: {
-    kick() {
-      const x = buf(1.1);
-      sweptSine(x, 120, 45, 0.045, 0.45, 1, 1.4);
-      const click = buf(1.1); addNoise(click, 0.002, 1); biquad(click, 'bp', 2500, 0.8);
-      mixInto(x, click, 0.25);
-      return finish(x);
-    },
-    snare() {
-      // Clap: a few quick noise bursts followed by a short tail.
-      const x = buf(0.5);
-      const n = buf(0.5); for (let i = 0; i < n.length; i++) n[i] = noise();
-      biquad(n, 'bp', 1150, 1.4);
-      for (let i = 0; i < x.length; i++) {
-        const t = i / SR;
-        let e = 0;
-        for (const o of [0, 0.011, 0.023]) if (t >= o) e = Math.max(e, env(t - o, 0.009));
-        if (t >= 0.031) e = Math.max(e, env(t - 0.031, 0.11) * 0.8);
-        x[i] = n[i] * e;
-      }
-      sweptSine(x, 330, 210, 0.01, 0.04, 0.15);
-      return finish(x);
-    },
-    hatClosed() {
-      const x = buf(0.09);
-      const m = metal(x.length); biquad(m, 'bp', 10000, 1); biquad(m, 'hp', 7000);
-      mixInto(x, m, 1, 0.018);
-      return finish(x, 0.7);
-    },
-    hatOpen() {
-      const x = buf(0.6);
-      const m = metal(x.length); biquad(m, 'bp', 10000, 1); biquad(m, 'hp', 7000);
-      mixInto(x, m, 1, 0.16);
-      return finish(x, 0.68);
-    },
-    tom() {
-      const x = buf(0.6);
-      sweptSine(x, 240, 150, 0.05, 0.2, 1);
-      return finish(x);
-    },
-    crash() {
-      const x = buf(1.8);
-      const m = metal(x.length, 1.3); biquad(m, 'bp', 8000, 0.7);
-      const n = buf(1.8); addNoise(n, 1, 1); biquad(n, 'hp', 6000);
-      mixInto(x, m, 0.8, 0.6); mixInto(x, n, 0.5, 0.5);
-      return finish(x, 0.68);
-    },
+  snare() {
+    const x = buf(0.42);
+    sweptSine(x, 240, 185, 0.012, 0.06, 0.5);
+    sweptSine(x, 400, 330, 0.01, 0.04, 0.3);
+    const n = buf(0.42); addNoise(n, 0.15, 1); biquad(n, 'hp', 1500); biquad(n, 'lp', 10000);
+    const clap = buf(0.42);
+    for (let i = 0; i < clap.length; i++) {
+      const t = i / SR;
+      let e = 0;
+      for (const o of [0, 0.009, 0.018]) if (t >= o) e = Math.max(e, env(t - o, 0.006));
+      clap[i] = noise() * e;
+    }
+    biquad(clap, 'bp', 1300, 1.2);
+    mixInto(x, n, 0.8); mixInto(x, clap, 0.6);
+    return finish(x);
+  },
+  'hat-closed'() {
+    const x = buf(0.12);
+    const m = metal(x.length); biquad(m, 'bp', 10500, 0.9); biquad(m, 'hp', 7500);
+    mixInto(x, m, 1, 0.03);
+    return finish(x, 0.8);
+  },
+  'hat-open'() {
+    const x = buf(0.8);
+    const m = metal(x.length); biquad(m, 'bp', 10000, 0.9); biquad(m, 'hp', 7000);
+    mixInto(x, m, 1, 0.22);
+    return finish(x, 0.8);
+  },
+  'tom-hi'() { const x = buf(0.6); sweptSine(x, 330, 205, 0.06, 0.2, 1, 0.4); return finish(x); },
+  'tom-mid'() { const x = buf(0.7); sweptSine(x, 250, 150, 0.07, 0.24, 1, 0.4); return finish(x); },
+  'tom-floor'() { const x = buf(0.9); sweptSine(x, 180, 98, 0.08, 0.32, 1, 0.5); return finish(x); },
+  crash() {
+    const x = buf(2.2);
+    const m = metal(x.length, 1.4); biquad(m, 'bp', 7500, 0.6);
+    const n = buf(2.2); addNoise(n, 1, 1); biquad(n, 'hp', 5500);
+    mixInto(x, m, 0.8, 0.7); mixInto(x, n, 0.55, 0.6);
+    return finish(x, 0.8);
+  },
+  ride() {
+    const x = buf(1.8);
+    const m = metal(x.length, 2.3); biquad(m, 'bp', 4200, 1.6);
+    const ping = metal(x.length, 3.1); biquad(ping, 'hp', 8000);
+    mixInto(x, m, 0.8, 0.5); mixInto(x, ping, 0.5, 0.9);
+    return finish(x, 0.75);
+  },
+  splash() {
+    const x = buf(0.9);
+    const m = metal(x.length, 2.6); biquad(m, 'hp', 7000);
+    const n = buf(0.9); addNoise(n, 1, 1); biquad(n, 'hp', 8000);
+    mixInto(x, m, 0.7, 0.25); mixInto(x, n, 0.6, 0.2);
+    return finish(x, 0.8);
   },
 };
 
-const names = { kick: 'kick', snare: 'snare', hatClosed: 'hat-closed', hatOpen: 'hat-open', tom: 'tom', crash: 'crash' };
-for (const [kit, voices] of Object.entries(kits)) {
-  const dir = join(OUT, kit);
-  mkdirSync(dir, { recursive: true });
-  for (const [voice, fn] of Object.entries(voices)) {
-    writeFileSync(join(dir, `${names[voice]}.wav`), wav(fn()));
-  }
+/** Soft layer: the same hit, darker and less driven, like a gentler strike. */
+function soften(x) {
+  const y = Float32Array.from(x);
+  biquad(y, 'lp', 3200, 0.6);
+  return finish(y, 0.8);
 }
-console.log('Wrote samples to', OUT);
+
+const dir = join(OUT, 'electronic');
+mkdirSync(dir, { recursive: true });
+for (const [id, fn] of Object.entries(kit)) {
+  const hard = fn();
+  writeFileSync(join(dir, `${id}.wav`), wav(hard));
+  writeFileSync(join(dir, `${id}-soft.wav`), wav(soften(hard)));
+}
+console.log('Wrote electronic kit to', dir);
